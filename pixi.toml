@@ -1,0 +1,18 @@
+[workspace]
+channels = ["robostack-jazzy", "conda-forge"]
+name = "ros2_playground"
+platforms = ["osx-arm64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+ros-jazzy-desktop = ">=0.11.0,<0.12"
+colcon-common-extensions = ">=0.3.0,<0.4"
+compilers = ">=1.11.0,<2"
+cmake = ">=4.4.0,<5"
+ninja = ">=1.13.2,<2"
+pkg-config = ">=0.29.2,<0.30"
+
+[pypi-dependencies]
+ultralytics = ">=8.4.94, <9"
