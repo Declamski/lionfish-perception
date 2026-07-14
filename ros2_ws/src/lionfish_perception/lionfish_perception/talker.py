@@ -25,7 +25,7 @@ class MinimalPublisher(Node):
         for box in results[0].boxes:
             x1, y1, x2, y2 = box.xyxy[0].tolist()
             confidence = box.conf[0].item()
-            class_id = box.cls[0].item()
+            class_id = int(box.cls[0].item())
             class_name = self.model.names[class_id]
 
             cv2.rectangle(frame, (int(x1), int(y1)), (int(x2), int(y2)), (0, 0, 255), 4)
@@ -42,12 +42,13 @@ class MinimalPublisher(Node):
                 width=x2-x1,
                 height=y2-y1
             )
-        
+
+            self.publisher_.publish(msg)
+            self.get_logger().info(f'Publishing: {msg.class_name} ({msg.confidence:.2f}) at ({msg.x:.0f}, {msg.y:.0f})')
+
         cv2.imshow('Detections', frame)
         cv2.waitKey(1)
 
-        self.publisher_.publish(msg)
-        self.get_logger().info(f'Publishing: {msg.class_name} ({msg.confidence:.2f}) at ({msg.x:.0f}, {msg.y:.0f})')
 
 def main(args=None):
     rclpy.init(args=args)
