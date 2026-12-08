@@ -1,5 +1,3 @@
-#NEEDS TO BE TESTED
-
 import cv2
 import os
 import argparse
