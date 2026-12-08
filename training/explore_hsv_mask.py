@@ -1,9 +1,12 @@
+import sys
+
 import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
 
-path = 'images/lionfish-example.JPG'
+# Usage: python training/explore_hsv_mask.py path/to/lionfish_photo.jpg
+path = sys.argv[1]
 img = cv2.imread(path, cv2.IMREAD_COLOR)
 window_name = "Lionfish"
 #cv2.imwrite("images/new-but-same.jpg")
