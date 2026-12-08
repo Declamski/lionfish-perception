@@ -78,8 +78,10 @@ pixi run notebook             # opens training/train.ipynb
 
 ## Data
 
-- Lionfish dataset: 550 images, annotated in YOLO format, CC BY 4.0. <!-- TODO: credit the original image source -->
-- Pre-training: a 13-species fish detection dataset (Roboflow Universe, CC BY 4.0). <!-- TODO: credit the original source -->
+Both datasets are by **Zehra Acer** on Roboflow Universe and licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). I used them unchanged (exported in YOLO format, no augmentation):
+
+- **Lionfish** (fine-tuning): [universe.roboflow.com/zehra-acer/lionfish-6f19u](https://universe.roboflow.com/zehra-acer/lionfish-6f19u), 550 images, one class.
+- **Fish Detection** (pre-training): [universe.roboflow.com/zehra-acer/fish-detection-fztlb](https://universe.roboflow.com/zehra-acer/fish-detection-fztlb), 4,821 images, 13 species.
 
 ## Related
 
