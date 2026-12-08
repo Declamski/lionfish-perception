@@ -41,8 +41,11 @@ Requires [pixi](https://pixi.sh) on an Apple Silicon Mac. ROS 2 Jazzy is install
 
 ```bash
 pixi install                  # first time only
+gh release download v0.1 --pattern 'lionfish_yolo26n.pt' --dir models   # trained weights (or download from the Releases page)
 pixi run detect               # builds the workspace and launches detector + listener
 ```
+
+`pixi run detect` expects a video at `test_videos/test_video.mp4`, or pass your own with the `video_path` parameter (below). No video is included in the repo.
 
 The detector runs YOLO on each video frame, shows boxes in an OpenCV window and publishes a `Detection` message per lionfish on `/detection`. The listener prints what it receives.
 
@@ -61,6 +64,16 @@ export ROBOFLOW_API_KEY=...   # your own key; never commit it
 pixi run notebook             # opens training/train.ipynb
 ```
 
+## Known limitations
+
+Observed when running the detector on dive footage it wasn't trained on:
+
+- **Crowded scenes:** with several lionfish in frame, some are missed.
+- **Distant, small lionfish** are often missed.
+- **False positives on coral:** some coral is detected as lionfish. For a robot that acts on detections, this is the most serious failure.
+
+The training set is small (385 training images), and most lionfish in it are close-up and alone. These limitations shape the roadmap below.
+
 ## Environment notes
 
 - Use **zsh or bash**. PowerShell caused persistent sourcing failures with ROS 2.
@@ -70,7 +83,7 @@ pixi run notebook             # opens training/train.ipynb
 ## Roadmap
 
 1. **Honest evaluation:** score the untouched test set, and check for near-duplicate images across train, validation and test.
-2. **"Would it target the wrong fish?"** False positives on look-alike species (scorpionfish, other red or striped reef fish) and on video it has never seen.
+2. **"Would it target the wrong fish?"** Measure false positives on coral, look-alike species (scorpionfish, other red or striped reef fish) and unseen video. Then fix them: add coral and reef background images with no labels ("hard negatives"), plus more crowded and distant examples, and train at a higher resolution for small fish.
 3. **Does underwater image enhancement help?** Compare raw images, CLAHE, white balance and a learned enhancer.
 4. **Latency:** CPU vs Apple GPU (MPS).
 5. Publish annotated frames as a ROS image topic (view in Foxglove), and record runs with `rosbag2`.
