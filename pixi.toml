@@ -1,10 +1,14 @@
 [workspace]
 channels = ["robostack-jazzy", "conda-forge"]
-name = "ros2_playground"
+name = "lionfish-perception"
 platforms = ["osx-arm64"]
 version = "0.1.0"
 
 [tasks]
+# One-command runs (from the repo root):
+build = { cmd = "colcon build --symlink-install", cwd = "ros2_ws" }
+detect = { cmd = "bash -c 'source ros2_ws/install/setup.bash && ros2 launch lionfish_perception talker_listener.launch.py'", depends-on = ["build"] }
+notebook = "jupyter lab training/train.ipynb"
 
 [dependencies]
 ros-jazzy-desktop = ">=0.11.0,<0.12"
@@ -16,3 +20,6 @@ pkg-config = ">=0.29.2,<0.30"
 
 [pypi-dependencies]
 ultralytics = ">=8.4.94, <9"
+roboflow = ">=1.3.12, <2"
+matplotlib = ">=3.10"
+jupyterlab = ">=4"

@@ -1,0 +1,86 @@
+# lionfish-perception
+
+Detecting invasive lionfish in underwater video with YOLO, running as a ROS 2 node. This is the perception layer for a robot that could help remove lionfish from reefs where they're invasive (the Caribbean, and increasingly the eastern Mediterranean).
+
+<!-- TODO: detection GIF here -->
+
+## Results (so far)
+
+YOLO26n, trained in two stages on an Apple M3 Pro (MPS). Numbers are from the final epoch of each run:
+
+| Stage | Data | Precision | Recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|
+| 1. Pre-train | 13 reef/aquarium fish species (3,421 train images) | 0.93 | 0.89 | 0.93 | 0.73 |
+| 2. Fine-tune | Lionfish (385 train / 110 val / 55 test images) | 0.98 | 0.83 | **0.90** | 0.75 |
+
+These are **validation-set** numbers. The 55-image test set hasn't been used yet, and the next step is an honest evaluation (see [Roadmap](#roadmap)). Training curves, PR curves and confusion matrices are in [`training/results/`](training/results).
+
+## Repository layout
+
+```
+lionfish-perception/
+├── pixi.toml                    # one environment: ROS 2 Jazzy (RoboStack) + PyTorch/Ultralytics
+├── training/
+│   ├── train.ipynb              # two-stage training (pre-train on 13 species, fine-tune on lionfish)
+│   ├── extract_frames.py        # pull every Nth frame from a video, for labelling new data
+│   ├── explore_hsv_mask.py      # early experiment: colour thresholding before trying deep learning
+│   └── results/                 # metrics and plots from both training runs
+├── ros2_ws/src/
+│   ├── lionfish_interfaces/     # custom Detection.msg (class, confidence, box centre, size)
+│   └── lionfish_perception/     # detector node (talker), listener node, launch file
+├── models/                      # weights, not in git (see Releases)
+├── data/                        # datasets, not in git
+└── test_videos/                 # not in git
+```
+
+`lionfish_interfaces` is an `ament_cmake` package because `.msg` files are always built through CMake. The node logic lives in the `ament_python` package `lionfish_perception`.
+
+## Running it
+
+Requires [pixi](https://pixi.sh) on an Apple Silicon Mac. ROS 2 Jazzy is installed through RoboStack, with no Docker or VM needed.
+
+```bash
+pixi install                  # first time only
+pixi run detect               # builds the workspace and launches detector + listener
+```
+
+The detector runs YOLO on each video frame, shows boxes in an OpenCV window and publishes a `Detection` message per lionfish on `/detection`. The listener prints what it receives.
+
+Paths are ROS parameters, so nothing is tied to one machine:
+
+```bash
+pixi shell
+source ros2_ws/install/setup.bash
+ros2 run lionfish_perception talker --ros-args -p video_path:=/path/to/dive.mp4 -p model_path:=/path/to/weights.pt
+```
+
+### Training
+
+```bash
+export ROBOFLOW_API_KEY=...   # your own key; never commit it
+pixi run notebook             # opens training/train.ipynb
+```
+
+## Environment notes
+
+- Use **zsh or bash**. PowerShell caused persistent sourcing failures with ROS 2.
+- `ultralytics` and the other Python ML packages come from PyPI through pixi's `[pypi-dependencies]`, so they aren't declared in `package.xml` (which only tracks ROS and system dependencies).
+- If you move or rename this folder, run `pixi clean && pixi install`. The environment stores absolute paths.
+
+## Roadmap
+
+1. **Honest evaluation:** score the untouched test set, and check for near-duplicate images across train, validation and test.
+2. **"Would it target the wrong fish?"** False positives on look-alike species (scorpionfish, other red or striped reef fish) and on video it has never seen.
+3. **Does underwater image enhancement help?** Compare raw images, CLAHE, white balance and a learned enhancer.
+4. **Latency:** CPU vs Apple GPU (MPS).
+5. Publish annotated frames as a ROS image topic (view in Foxglove), and record runs with `rosbag2`.
+6. Camera input instead of pre-recorded video.
+
+## Data
+
+- Lionfish dataset: 550 images, annotated in YOLO format, CC BY 4.0. <!-- TODO: credit the original image source -->
+- Pre-training: a 13-species fish detection dataset (Roboflow Universe, CC BY 4.0). <!-- TODO: credit the original source -->
+
+## Related
+
+[monocular-visual-odometry](https://github.com/Declamski/monocular-visual-odometry): camera motion from video, a separate project toward the localisation side of an underwater robot.

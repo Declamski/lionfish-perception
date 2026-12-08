@@ -18,6 +18,12 @@ __pycache__/
 # IDE
 .vscode/
 
-# Large binary assets (keep local, not in git)
+# Large binary assets (keep local, not in git; model weights go in GitHub Releases)
 models/
 test_videos/
+data/
+runs/
+*.pt
+
+# Secrets
+.env

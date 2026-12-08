@@ -1,17 +1,33 @@
+import os
+
 import rclpy
 from rclpy.node import Node
 from lionfish_interfaces.msg import Detection
 import cv2
 from ultralytics import YOLO
 
+# Repo root: set automatically by `pixi run` / `pixi shell`, otherwise the current folder.
+REPO_ROOT = os.environ.get('PIXI_PROJECT_ROOT', os.getcwd())
+
+
 class MinimalPublisher(Node):
-    
+
     def __init__(self):
         super().__init__('minimal_publisher')
+        # Paths are ROS parameters, so they can be changed at launch without editing code:
+        #   ros2 run lionfish_perception talker --ros-args -p video_path:=/path/to/video.mp4
+        model_path = self.declare_parameter(
+            'model_path', os.path.join(REPO_ROOT, 'models', 'lionfish_yolo26n.pt')).value
+        video_path = self.declare_parameter(
+            'video_path', os.path.join(REPO_ROOT, 'test_videos', 'test_video.mp4')).value
+        self.get_logger().info(f'Model: {model_path} | Video: {video_path}')
+
         self.publisher_ = self.create_publisher(Detection, 'detection', 10)
-        self.model = YOLO('models/best.pt')
-        self.cap = cv2.VideoCapture('test_videos/test_video.mp4')
-        fps = self.cap.get(cv2.CAP_PROP_FPS)
+        self.model = YOLO(model_path)
+        self.cap = cv2.VideoCapture(video_path)
+        if not self.cap.isOpened():
+            raise FileNotFoundError(f'Could not open video: {video_path}')
+        fps = self.cap.get(cv2.CAP_PROP_FPS) or 30.0
         timer_period = 1.0 / fps
         self.timer = self.create_timer(timer_period, self.timer_callback)
 
